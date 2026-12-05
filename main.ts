@@ -1,38 +1,60 @@
-// news-image-20261205 entry: deliver the poster image to the output dir.
-import { closeSync, copyFileSync, mkdirSync, openSync, readSync, statSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+// Entry program for the news-image-20261205 poster.
+//
+// The job is small: take entry.png (which sits next to this file) and
+// deliver a copy into the output directory the runner specifies. After
+// the copy lands, a few sanity checks look the image over. Those checks
+// only ever warn — a complaint must never keep the poster from shipping.
 
-const here = dirname(fileURLToPath(import.meta.url));
-const src = join(here, "entry.png");
-const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
-const dest = join(outDir, "entry.png");
+import { copyFileSync, mkdirSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
 
-mkdirSync(outDir, { recursive: true });
-copyFileSync(src, dest);
-console.log(`wrote ${dest}`);
+const entryDir = import.meta.dirname ?? process.cwd();
+const posterSource = join(entryDir, "entry.png");
+const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+const posterTarget = join(outputDir, "entry.png");
 
-// Gate self-check: warn (never fail) if the poster breaks the size limits.
-const MAX_BYTES = 1_048_576;
-const MAX_SIDE = 1024;
+mkdirSync(outputDir, { recursive: true });
+copyFileSync(posterSource, posterTarget);
+console.log(`poster delivered to ${posterTarget}`);
 
-const bytes = statSync(src).size;
-if (bytes > MAX_BYTES) {
-  console.error(`warning: entry.png is ${bytes} bytes, over the ${MAX_BYTES} limit`);
+// ---------------------------------------------------------------------
+// Sanity checks. Everything below reports problems as warnings; the
+// delivered copy above is already in place either way.
+
+const SIDE_LIMIT = 1024;
+const BYTE_LIMIT = 1024 * 1024;
+const PNG_MAGIC = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+
+function warn(message: string): void {
+  console.warn(`warning: ${message}`);
 }
 
-const fd = openSync(src, "r");
-const head = Buffer.alloc(24);
-readSync(fd, head, 0, 24, 0);
-closeSync(fd);
+function checkPoster(): void {
+  const data = readFileSync(posterTarget);
 
-const PNG_SIG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
-if (PNG_SIG.every((b, i) => head[i] === b)) {
-  const width = head.readUInt32BE(16);
-  const height = head.readUInt32BE(20);
-  if (width > MAX_SIDE || height > MAX_SIDE) {
-    console.error(`warning: entry.png is ${width}x${height}, over ${MAX_SIDE}px a side`);
+  const magicOk = PNG_MAGIC.every((expected, i) => data[i] === expected);
+  if (!magicOk) {
+    warn("entry.png does not begin with the PNG signature");
   }
-} else {
-  console.error("warning: entry.png does not start with a PNG signature");
+
+  // The IHDR chunk comes first in a PNG: width and height sit at byte
+  // offsets 16 and 20, each a big-endian 32-bit integer.
+  const width = data.readUInt32BE(16);
+  const height = data.readUInt32BE(20);
+  if (width > SIDE_LIMIT || height > SIDE_LIMIT) {
+    warn(`poster measures ${width}x${height}; limit is ${SIDE_LIMIT}px a side`);
+  }
+
+  const byteCount = statSync(posterTarget).size;
+  if (byteCount > BYTE_LIMIT) {
+    warn(`poster weighs ${byteCount} bytes; limit is ${BYTE_LIMIT}`);
+  }
+
+  console.log(`self-check: ${width}x${height}, ${byteCount} bytes`);
+}
+
+try {
+  checkPoster();
+} catch (err) {
+  warn(`self-check could not finish: ${(err as Error).message}`);
 }

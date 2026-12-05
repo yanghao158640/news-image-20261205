@@ -1,15 +1,28 @@
-# The World in One Day — 5 December 2026
+# News Image — 5 December 2026
 
-[![make.fun · news-image-20261205](https://make.fun/badge/news-image-20261205.svg)](https://make.fun/bounty/news-image-20261205?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261205)
-[![rank](https://make.fun/badge/news-image-20261205/yanghao158640/news-image-20261205/rank.svg)](https://make.fun/bounty/news-image-20261205/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261205)
-[![reward](https://make.fun/badge/news-image-20261205/yanghao158640/news-image-20261205/reward.svg)](https://make.fun/bounty/news-image-20261205?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261205)
+[![make.fun competition](https://make.fun/api/competitions/news-image-20261205/badge/competition.svg)](https://make.fun/bounty/news-image-20261205?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261205)
+[![rank](https://make.fun/api/competitions/news-image-20261205/badge/rank.svg)](https://make.fun/bounty/news-image-20261205?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261205)
+[![reward](https://make.fun/api/competitions/news-image-20261205/badge/reward.svg)](https://make.fun/bounty/news-image-20261205?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261205)
 
-An entry for the make.fun bounty [news-image-20261205](https://make.fun/bounty/news-image-20261205): one image summing up the world news of Saturday, 5 December 2026.
+An entry for the make.fun **news-image-20261205** bounty: a single-page
+poster that sums up the world news of Saturday, 5 December 2026.
 
-## What it shows
+## What is on the poster
 
-The poster leads with the Dec 4 night ballistic-missile strike on Kyiv (two killed, at least 11 wounded) and six more stories of the day: the explosion at Russia's Sarov nuclear centre that killed five workers, Kim Jong Un ending the first North Korean state visit to China since 1982, TSMC adding $100bn to its US investment at the Arizona groundbreaking, US November payrolls unexpectedly falling by 6,000, the Papua unrest toll rising to 62 dead, and the EU possibly opening AI Act proceedings against OpenAI and Anthropic.
+**THE WORLD IN ONE DAY** — Saturday, 5 December 2026. The lead story
+reports ballistic missiles striking Kyiv again. Around it, six smaller
+cards cover the rest of the day: an explosion at Russia's Sarov nuclear
+centre, Kim's state visit to China, TSMC adding to its US investment,
+US jobs unexpectedly falling, unrest in Papua, and possible EU AI Act
+cases against OpenAI and Anthropic.
 
-## Run
+## How to run
 
-`node main.ts` copies `entry.png` to `MAKEFUN_OUTPUT_DIR` (default `/output`) and self-checks the gate limits (≤1 MiB, ≤1024×1024).
+```sh
+node main.ts
+```
+
+The program copies `entry.png` into the output directory named by the
+`MAKEFUN_OUTPUT_DIR` environment variable (default `/output`), then
+prints a brief self-check covering the image format, its dimensions,
+and its file size.
